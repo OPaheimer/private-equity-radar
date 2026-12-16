@@ -1,0 +1,22 @@
+# Local and generated data (public scan artifacts are intentionally not published)
+input/
+output/
+visualizer.html
+.lightflow/
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+*.pem
+*.key
+secrets/
+
+# Operating-system files
+.DS_Store
+Thumbs.db

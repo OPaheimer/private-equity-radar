@@ -1,0 +1,63 @@
+name: private_equity_radar
+description: Score newly registered local-trade .com domains as early roll-up signals.
+strict_expressions: true
+actions:
+  - id: fetch_domains
+    python_import: actions.fetch_domains
+  - id: ingest_domains
+    python_import: actions.ingest_domains
+  - id: enrich_candidates
+    python_import: actions.enrich_candidates
+  - id: search_public_news
+    python_import: actions.search_public_news
+  - id: score_candidates
+    python_import: actions.score_candidates
+  - id: write_report
+    python_import: actions.write_report
+stages:
+  - name: fetch_domains
+    description: Download latest public WhoisDS domains-only ZIP from its daily list.
+    timeout_seconds: 90
+    python_action:
+      action_id: fetch_domains
+  - name: ingest_domains
+    description: Filter downloaded domains for website-heavy local-trade keywords; explicit roll-up terms raise priority.
+    run_after: [fetch_domains]
+    python_action:
+      action_id: ingest_domains
+  - name: enrich_candidates
+    description: Query RDAP and check website status.
+    run_after: [ingest_domains]
+    timeout_seconds: 900
+    python_action:
+      action_id: enrich_candidates
+  - name: search_public_news
+    description: Search free public news RSS for acquisition or investment coverage; discovery results require source verification.
+    run_after: [ingest_domains]
+    timeout_seconds: 900
+    python_action:
+      action_id: search_public_news
+  - name: score_candidates
+    description: Assign a transparent 1–10 heuristic rating with evidence-based reasons.
+    run_after: [enrich_candidates, search_public_news]
+    python_action:
+      action_id: score_candidates
+  - name: review_report
+    description: Human/agent reviews candidate names and records notes before report generation.
+    run_after: [score_candidates]
+    operator_action:
+      instructions: "'Review ' + string(payload.outputs.score_candidates.row_count) + ' ranked candidates and score reasons. Verify news leads against the original source before treating them as corroboration; note ambiguities, then resume with reviewed=true and review_note. No outreach is performed.'"
+      json_schema:
+        type: object
+        required: [reviewed, review_note]
+        properties:
+          reviewed:
+            type: boolean
+            enum: [true]
+          review_note:
+            type: string
+  - name: write_report
+    description: Write deterministic date-stamped CSV and JSON snapshots.
+    run_after: [review_report]
+    python_action:
+      action_id: write_report
