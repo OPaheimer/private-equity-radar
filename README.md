@@ -1,3 +1,4 @@
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/opaheimer/private-equity-radar?utm_source=readme&utm_medium=badge)
 # Private Equity Radar
 
 A local-first Lightflow workflow that automatically downloads WhoisDS's publicly linked daily domains-only ZIP, screens newly registered `.com` names across website-heavy local trades, enriches matches with RDAP/site status and free public-news discovery, assigns an explainable 1–10 heuristic score, pauses for review, then writes dated CSV/JSON snapshots and cumulative history.
